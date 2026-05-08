@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileBottomNav from '../components/navigation/MobileBottomNav';
+---
+<BaseLayout title="Thông báo" description="Thông báo cập nhật chương mới">
+  <div class="pb-20 md:pb-0">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-2xl font-bold text-text mb-1" style="font-family: var(--font-display);">Thông báo</h1>
+          <p class="text-sm text-text-secondary">Cập nhật chương mới và hoạt động</p>
+        </div>
+        <button 
+          id="btn-mark-all-read"
+          class="text-sm text-accent hover:opacity-80 transition-opacity"
+        >
+          Đánh dấu đã đọc
+        </button>
+      </div>
+
+      <div id="notifications-container" class="space-y-2">
+        <div class="text-center py-16">
+          <div class="text-4xl mb-3">🔔</div>
+          <h3 class="text-lg font-semibold text-text mb-1">Đang tải...</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <MobileBottomNav client:load />
+
+  <script is:inline type="module">
+    const API_BASE = 'http://localhost:8001';
+    const readerId = localStorage.getItem('ch-reader-id') || crypto.randomUUID();
+    localStorage.setItem('ch-reader-id', readerId);
+
+    async function api(path, options = {}) {
+      const res = await fetch(API_BASE + path, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Reader-ID': readerId,
+          ...options.headers,
+        },
+      });
+      if (!res.ok) throw new Error('API error');
+      return res.json();
+    }
+
+    const container = document.getElementById('notifications-container');
+    
+    async function loadNotifications() {
+      try {
+        const data = await api('/api/notifications?limit=50');
+        const notifications = data.notifications || [];
+        
+        if (notifications.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-16">
+              <div class="text-4xl mb-3">🔔</div>
+              <h3 class="text-lg font-semibold text-text mb-1">Chưa có thông báo</h3>
+              <p class="text-sm text-text-secondary">Thêm truyện vào thư viện để nhận thông báo chương mới</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = notifications.map((notif: any) => `
+          <a
+            href="${notif.link_url || '#' + notif.novel?.slug}"
+            data-notification-id="${notif.id}"
+            class="notification-item flex items-center gap-4 p-4 rounded-xl border transition-all ${
+              notif.is_read
+                ? 'bg-surface-2/50 border-transparent'
+                : 'bg-surface border-border hover:border-accent/40'
+            }"
+          >
+            <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${notif.is_read ? 'bg-surface-2' : 'bg-accent/10'}">
+              <span class="text-lg">${notif.is_read ? '✓' : '📖'}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-text">
+                <span class="font-medium">${notif.novel?.title || ''}</span>
+                <span class="text-text-secondary"> ${notif.message}</span>
+              </p>
+            </div>
+            <span class="text-xs text-text-secondary shrink-0">${new Date(notif.created_at).toLocaleDateString('vi-VN')}</span>
+          </a>
+        `).join('');
+
+        // Mark as read on click
+        document.querySelectorAll('.notification-item').forEach((el) => {
+          el.addEventListener('click', async () => {
+            const id = el.getAttribute('data-notification-id');
+            if (id) {
+              try {
+                await api(`/api/notifications/${id}/read`, { method: 'POST' });
+                el.classList.add('bg-surface-2/50', 'border-transparent');
+                el.classList.remove('bg-surface', 'border-border', 'hover:border-accent/40');
+              } catch {}
+            }
+          });
+        });
+      } catch (err) {
+        container.innerHTML = `
+          <div class="text-center py-16">
+            <div class="text-4xl mb-3">⚠️</div>
+            <h3 class="text-lg font-semibold text-text mb-1">Không thể tải thông báo</h3>
+            <p class="text-sm text-text-secondary">Vui lòng thử lại sau</p>
+          </div>
+        `;
+      }
+    }
+
+    loadNotifications();
+
+    document.getElementById('btn-mark-all-read')?.addEventListener('click', () => {
+      document.querySelectorAll('.notification-item').forEach((el) => {
+        const id = el.getAttribute('data-notification-id');
+        if (id) api(`/api/notifications/${id}/read`, { method: 'POST' }).catch(() => {});
+        el.classList.add('bg-surface-2/50', 'border-transparent');
+        el.classList.remove('bg-surface', 'border-border', 'hover:border-accent/40');
+      });
+    });
+  </script>
+</BaseLayout>

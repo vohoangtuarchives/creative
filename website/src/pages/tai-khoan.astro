@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileBottomNav from '../components/navigation/MobileBottomNav';
+import ProfileShell from '../components/profile/ProfileShell';
+import { getCollection } from 'astro:content';
+
+const allNovels = await getCollection('novels');
+const novels = allNovels
+  .filter(n => !n.id.includes('/chuong/'))
+  .map(n => ({
+    slug: n.data.slug,
+    title: n.data.title,
+    genre: n.data.genre,
+    chapters_written: n.data.chapters_written,
+    total_chapters_planned: n.data.total_chapters_planned,
+  }));
+---
+<BaseLayout title="Tài khoản" description="Thư viện, lịch sử và thành tựu đọc truyện">
+  <div class="pb-20 md:pb-0">
+    <ProfileShell client:load novels={novels} />
+  </div>
+
+  <MobileBottomNav client:load />
+</BaseLayout>

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Bài viết | Creative House{% endblock %}
+{% block header %}Bài viết{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="flex justify-between items-center mb-4">
+    <h3 class="text-lg font-semibold text-gray-800">Tất cả bài viết ({{ articles|length }})</h3>
+    <input type="text" id="search" placeholder="Tìm kiếm..." class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" onkeyup="filterTable()">
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm" id="articlesTable">
+      <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+        <tr>
+          <th class="px-4 py-3 text-left">Tiêu đề</th>
+          <th class="px-4 py-3 text-left">Topic</th>
+          <th class="px-4 py-3 text-center">Tags</th>
+          <th class="px-4 py-3 text-right">Từ</th>
+          <th class="px-4 py-3 text-center">Ngôn ngữ</th>
+          <th class="px-4 py-3 text-left">Ngày</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for a in articles %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 font-medium">{{ a.title }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ a.topic }}</td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-1 justify-center">
+              {% for tag in a.tags %}
+              <span class="px-2 py-0.5 bg-blue-50 text-blue-600 text-xs rounded-full">{{ tag }}</span>
+              {% endfor %}
+            </div>
+          </td>
+          <td class="px-4 py-3 text-right">{{ a.word_count }}</td>
+          <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-gray-100 rounded text-xs">{{ a.language }}</span></td>
+          <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ a.edited_at[:10] if a.edited_at else a.created_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+  const term = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#articlesTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

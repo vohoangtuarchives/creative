@@ -1,0 +1,42 @@
+bilingual:
+  auto_translate_on_publish: true
+  target_languages:
+  - en
+discord_bot:
+  channels:
+    announcements: thong-bao
+    articles: bai-viet
+    general: chuyen-tro
+    novels: truyen
+  prefix: '!'
+features:
+  agent_debate: true
+  bilingual: false
+  character_diary: false
+  discord_bot: true
+  emotion_engine: true
+  interactive_fiction: true
+  memory_layers: true
+  multi_modal: true
+  multi_novel: true
+  podcast: true
+  predictive_analytics: true
+  prose_polisher: false
+  rag_engine: true
+  self_improving: true
+  seo_agent: true
+  visual_novel: true
+  youtube_shorts: true
+interactive_fiction:
+  min_votes: 5
+  vote_duration_hours: 24
+podcast:
+  auto_generate: true
+  tts_engine: edge-tts
+  voice: vi-VN-HoaiMyNeural
+visual_novel:
+  image_provider: pollinations
+  images_per_chapter: 3
+youtube_shorts:
+  duration_seconds: 60
+  resolution: 1080x1920

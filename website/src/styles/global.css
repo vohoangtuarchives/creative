@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+@theme {
+  /* PRD v1.0 Design Tokens */
+  --color-bg: #0D0D1A;
+  --color-surface: #13132A;
+  --color-surface-2: #1a1a3a;
+  --color-surface-card: #13132A;
+  --color-border: #2a2a4a;
+  --color-text: #F0F0F5;
+  --color-text-muted: #9090A8;
+  --color-text-secondary: #9090A8;
+  --color-primary: #1A237E;
+  --color-primary-light: #3949AB;
+  --color-accent: #FF6F00;
+  --color-accent-2: #FF8F00;
+  --color-warm: #FFD600;
+  --color-success: #00C853;
+  --color-warning: #FFD600;
+  /* Backward compatibility aliases */
+  --font-sans: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Lora', 'Merriweather', 'Noto Serif', Georgia, serif;
+  --font-display: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+  --font-body: 'Lora', 'Merriweather', 'Noto Serif', Georgia, serif;
+}
+
+html.dark {
+  --color-bg: #0D0D1A;
+  --color-surface: #13132A;
+  --color-surface-2: #1a1a3a;
+  --color-surface-card: #13132A;
+  --color-border: #2a2a4a;
+  --color-text: #F0F0F5;
+  --color-text-muted: #9090A8;
+  --color-text-secondary: #9090A8;
+  --color-primary: #1A237E;
+  --color-primary-light: #3949AB;
+  --color-accent: #FF6F00;
+  --color-accent-2: #FF8F00;
+  --color-warm: #FFD600;
+  --color-success: #00C853;
+  --color-warning: #FFD600;
+}
+
+html:not(.dark) {
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f5;
+  --color-surface-card: #ffffff;
+  --color-border: #e4e4e7;
+  --color-text: #18181b;
+  --color-text-muted: #71717a;
+  --color-text-secondary: #71717a;
+  --color-primary: #1A237E;
+  --color-primary-light: #3949AB;
+  --color-accent: #FF6F00;
+  --color-accent-2: #FF8F00;
+  --color-warm: #FFD600;
+  --color-success: #00C853;
+  --color-warning: #FFD600;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
+.animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
+.animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
+.animate-delay-4 { animation-delay: 0.4s; opacity: 0; }
+.animate-delay-5 { animation-delay: 0.5s; opacity: 0; }
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-border) 50%, var(--color-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Markdown content styling */
+.prose-custom h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  color: var(--color-accent-2);
+}
+.prose-custom h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.prose-custom p {
+  margin-bottom: 1rem;
+  line-height: 1.8;
+}
+.prose-custom blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 1rem;
+  margin: 1.5rem 0;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+.prose-custom pre {
+  background: var(--color-surface-2);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+  position: relative;
+}
+.prose-custom pre button.copy-code {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.prose-custom pre:hover button.copy-code {
+  opacity: 1;
+}
+.prose-custom code {
+  background: var(--color-surface-2);
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+.prose-custom img {
+  border-radius: 0.5rem;
+  margin: 1.5rem 0;
+}
+.prose-custom a {
+  color: var(--color-accent-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-custom ul, .prose-custom ol {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+.prose-custom li {
+  margin-bottom: 0.25rem;
+}
+
+/* Novel reader */
+.reader-body {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 2;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.reader-body p {
+  text-indent: 2em;
+  margin-bottom: 1.25rem;
+}
+.reader-body p:first-of-type::first-letter {
+  font-size: 3.5em;
+  float: left;
+  line-height: 0.8;
+  margin-right: 0.1em;
+  color: var(--color-accent);
+}
+.reader-body p.dialogue {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 1rem;
+  text-indent: 0;
+}
+
+/* Scroll progress */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+  z-index: 100;
+  transition: width 0.1s;
+}
+
+/* Scroll to top */
+#scroll-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 50;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  transform: translateY(20px);
+}
+#scroll-to-top.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* PRD Animation Utilities */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideFade {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 111, 0, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 111, 0, 0); }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes confettiBurst {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out forwards;
+}
+
+.animate-slide-fade {
+  animation: slideFade 0.28s ease-out forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.animate-bounce-in {
+  animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+/* Tap interaction */
+.tap-scale {
+  transition: transform 0.12s ease-in-out;
+}
+.tap-scale:active {
+  transform: scale(0.97);
+}
+
+/* Page transition helper */
+.page-transition-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.page-transition-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.28s ease-out, transform 0.28s ease-out;
+}
+
+/* Bottom sheet animation */
+@keyframes slideUpSheet {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.animate-slide-up-sheet {
+  animation: slideUpSheet 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Sepia theme overrides */
+html.sepia {
+  --color-bg: #f4ecd8;
+  --color-surface: #efe3cd;
+  --color-surface-2: #e8dcc3;
+  --color-surface-card: #efe3cd;
+  --color-border: #d4c9b0;
+  --color-text: #5b4636;
+  --color-text-muted: #8a7a66;
+  --color-text-secondary: #8a7a66;
+  --color-accent: #c17f24;
+  --color-accent-2: #d4953a;
+}
+
+/* Night theme overrides */
+html.night {
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-2: #141414;
+  --color-surface-card: #0a0a0a;
+  --color-border: #222222;
+  --color-text: #888888;
+  --color-text-muted: #555555;
+  --color-text-secondary: #555555;
+  --color-accent: #888888;
+  --color-accent-2: #aaaaaa;
+}
+
+/* Accessibility: minimum touch targets */
+button, a, [role="button"], input, select, textarea {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Allow smaller for inline elements */
+.para-react-btn, .comment-count, .vote-up, .vote-down {
+  min-height: 28px;
+  min-width: 28px;
+}
+
+/* Reader body theme overrides */
+html.sepia .reader-body {
+  --color-text: #5b4636;
+}
+html.night .reader-body {
+  --color-text: #bbbbbb;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

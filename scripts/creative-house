@@ -1,0 +1,145 @@
+#!/bin/bash
+# Creative House CLI — Quản lý hệ thống tự động
+set -e
+
+PROJECT_ROOT="/opt/creative-house"
+SERVICE_AUTO="creative-house-autonomous.service"
+SERVICE_DASH="creative-house-dashboard.service"
+
+usage() {
+    echo "Usage: creative-house <command>"
+    echo ""
+    echo "Commands:"
+    echo "  start       Khởi động autonomous mode + dashboard"
+    echo "  stop        Dừng toàn bộ"
+    echo "  restart     Khởi động lại"
+    echo "  status      Xem trạng thái"
+    echo "  logs        Xem logs real-time"
+    echo "  dashboard   Mở dashboard trong trình duyệt (http://localhost:8080)"
+    echo "  run-once    Chạy 1 vòng lặp blog + novel ngay lập tức"
+    echo "  evolve      Chạy prompt evolution ngay"
+    echo "  health      Kiểm tra sức khỏe hệ thống"
+    echo "  upgrade     Cập nhật code từ git và restart"
+    echo ""
+}
+
+start() {
+    echo "🚀 Starting Creative House..."
+    systemctl daemon-reload
+    systemctl enable "$SERVICE_AUTO" "$SERVICE_DASH"
+    systemctl start "$SERVICE_AUTO" "$SERVICE_DASH"
+    echo "✅ Autonomous mode + Dashboard started"
+    echo "   Dashboard: http://localhost:8080"
+    echo "   Logs: journalctl -u $SERVICE_AUTO -f"
+}
+
+stop() {
+    echo "🛑 Stopping Creative House..."
+    systemctl stop "$SERVICE_AUTO" "$SERVICE_DASH" || true
+    echo "✅ Stopped"
+}
+
+restart() {
+    echo "🔄 Restarting Creative House..."
+    systemctl daemon-reload
+    systemctl restart "$SERVICE_AUTO" "$SERVICE_DASH"
+    echo "✅ Restarted"
+}
+
+status() {
+    echo "=== Autonomous Service ==="
+    systemctl status "$SERVICE_AUTO" --no-pager || true
+    echo ""
+    echo "=== Dashboard Service ==="
+    systemctl status "$SERVICE_DASH" --no-pager || true
+}
+
+logs() {
+    journalctl -u "$SERVICE_AUTO" -u "$SERVICE_DASH" -f
+}
+
+dashboard() {
+    echo "🌐 Opening http://localhost:8080"
+    python3 -m webbrowser "http://localhost:8080" 2>/dev/null || true
+}
+
+run_once() {
+    echo "⚡ Running one-shot pipeline..."
+    cd "$PROJECT_ROOT"
+    source orchestrator/venv/bin/activate
+    python3 -c "
+import sys
+sys.path.insert(0, 'orchestrator')
+from pipeline import CreativePipeline
+from novel_pipeline import NovelPipeline
+print('=== Blog Pipeline ===')
+try:
+    p = CreativePipeline()
+    article = p.run()
+    if article:
+        print(f'Published: {article[\"slug\"]}')
+except Exception as e:
+    print(f'Blog error: {e}')
+print('=== Novel Pipeline ===')
+try:
+    np = NovelPipeline(novel_slug='default')
+    ch = np.write_next_chapter(target_words=3500)
+    if ch:
+        print(f'Chapter {ch[\"chapter_number\"]}: {ch[\"word_count\"]} words')
+except Exception as e:
+    print(f'Novel error: {e}')
+"
+}
+
+evolution() {
+    echo "🧬 Running prompt evolution..."
+    cd "$PROJECT_ROOT"
+    source orchestrator/venv/bin/activate
+    python3 -c "
+import sys
+sys.path.insert(0, 'orchestrator')
+from autonomous.prompt_evolution import run_evolution_cycle
+results = run_evolution_cycle()
+for r in results:
+    print(r)
+"
+}
+
+health() {
+    echo "🏥 Health Check..."
+    cd "$PROJECT_ROOT"
+    source orchestrator/venv/bin/activate
+    python3 -c "
+import sys
+sys.path.insert(0, 'orchestrator')
+from autonomous.health_daemon import HealthDaemon
+hd = HealthDaemon()
+hd.setup_default_checks()
+hd.run_once()
+import json
+print(json.dumps(hd.report(), indent=2, ensure_ascii=False, default=str))
+"
+}
+
+upgrade() {
+    echo "⬆️  Upgrading..."
+    cd "$PROJECT_ROOT"
+    git pull || echo "Git pull skipped (not a git repo or no remote)"
+    systemctl daemon-reload
+    systemctl restart "$SERVICE_AUTO" "$SERVICE_DASH"
+    echo "✅ Upgrade & restart completed"
+}
+
+case "${1:-}" in
+    start) start ;;
+    stop) stop ;;
+    restart) restart ;;
+    status) status ;;
+    logs) logs ;;
+    dashboard) dashboard ;;
+    run-once) run_once ;;
+    evolve) evolution ;;
+    health) health ;;
+    upgrade) upgrade ;;
+    *) usage ;;
+esac

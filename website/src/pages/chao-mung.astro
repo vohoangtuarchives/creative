@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getGenreColor } from '../components/story/genreColors';
+
+const GENRES = [
+  "Tiên hiệp", "Đô thị", "Ngôn tình", "Huyền huyễn",
+  "Khoa học viễn tưởng", "Kinh dị", "Lịch sử", "Hài hước",
+  "Hành động", "Tâm lý", "Trinh thám", "Phiêu lưu",
+];
+---
+<BaseLayout title="Chào mừng" showProgress={false}>
+  <div class="min-h-screen flex flex-col items-center justify-center px-4 py-12">
+    <div class="max-w-lg w-full text-center">
+      <div class="text-6xl mb-6">📚</div>
+      <h1 class="text-3xl font-bold text-text mb-3" style="font-family: var(--font-display);">Chào mừng đến Creative House</h1>
+      <p class="text-text-secondary mb-8">Chọn thể loại bạn yêu thích để AI gợi ý truyện phù hợp nhất</p>
+
+      <div class="flex flex-wrap justify-center gap-2 mb-8" id="genre-grid">
+        {GENRES.map((g) => {
+          const color = getGenreColor(g);
+          return (
+            <button
+              class="genre-chip px-4 py-2 rounded-full text-sm font-medium border transition-all"
+              style={`border-color: ${color.text}40; color: ${color.text};`}
+              data-genre={g}
+              data-bg={color.bg}
+              data-text={color.text}
+            >
+              {g}
+            </button>
+          );
+        })}
+      </div>
+
+      <button
+        id="btn-start"
+        class="w-full py-3 bg-accent text-white rounded-xl font-medium opacity-50 cursor-not-allowed transition-all"
+        disabled
+      >
+        Bắt đầu khám phá
+      </button>
+
+      <a href="/" class="inline-block mt-4 text-sm text-text-muted hover:text-text transition-colors">
+        Bỏ qua
+      </a>
+    </div>
+  </div>
+
+  <script is:inline type="module">
+    const API_BASE = 'http://localhost:8001';
+    const readerId = localStorage.getItem('ch-reader-id') || crypto.randomUUID();
+    localStorage.setItem('ch-reader-id', readerId);
+
+    const selected = new Set();
+    const btn = document.getElementById('btn-start');
+    const chips = document.querySelectorAll('.genre-chip');
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const g = chip.getAttribute('data-genre');
+        const bg = chip.getAttribute('data-bg');
+        const text = chip.getAttribute('data-text');
+
+        if (selected.has(g)) {
+          selected.delete(g);
+          chip.style.backgroundColor = '';
+          chip.style.color = text;
+          chip.style.borderColor = text + '40';
+        } else {
+          selected.add(g);
+          chip.style.backgroundColor = bg;
+          chip.style.color = text;
+          chip.style.borderColor = text;
+        }
+
+        if (selected.size > 0) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+          btn.disabled = true;
+          btn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+      });
+    });
+
+    btn.addEventListener('click', async () => {
+      const prefs = {
+        genres: Array.from(selected),
+        completed: true,
+        date: new Date().toISOString(),
+      };
+      localStorage.setItem('ch-onboarding', JSON.stringify(prefs));
+      
+      // Sync to API
+      try {
+        await fetch(API_BASE + '/api/reader/preferences', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Reader-ID': readerId,
+          },
+          body: JSON.stringify({ preferences: prefs }),
+        });
+      } catch {}
+      
+      window.location.href = '/';
+    });
+  </script>
+</BaseLayout>

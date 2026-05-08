@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MobileBottomNav from '../../components/navigation/MobileBottomNav';
+import { getCollection } from 'astro:content';
+import { marked } from 'marked';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map(article => ({
+    params: { slug: article.data.slug },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const data = article.data;
+const htmlContent = marked(data.content);
+const date = data.created_at ? new Date(data.created_at).toLocaleDateString('vi-VN') : '';
+
+// Related articles (same tags)
+const allArticles = await getCollection('articles');
+const related = allArticles
+  .filter(a => a.data.slug !== data.slug && a.data.tags.some(t => data.tags.includes(t)))
+  .slice(0, 3);
+---
+<BaseLayout title={data.title} description={data.excerpt} image={data.thumbnail} type="article">
+  <article class="max-w-3xl mx-auto px-4 py-12 pb-20 md:pb-12">
+    <header class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-sm font-medium text-accent">{data.topic}</span>
+        <span class="text-sm text-text-muted">• {data.read_time} phút đọc • {data.word_count.toLocaleString('vi')} từ</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-bold text-text mb-4">{data.title}</h1>
+      <p class="text-lg text-text-muted">{data.excerpt}</p>
+      <div class="flex items-center gap-3 mt-6 text-sm text-text-muted">
+        <span>{date}</span>
+        <div class="flex gap-2">
+          {data.tags.map(tag => (
+            <a href={`/the/${tag}`} class="bg-surface border border-border px-2 py-0.5 rounded-full hover:border-accent transition-colors">{tag}</a>
+          ))}
+        </div>
+      </div>
+    </header>
+    {data.thumbnail && (
+      <img src={data.thumbnail} alt={data.title} class="w-full rounded-xl mb-10" />
+    )}
+    <div class="prose-custom" set:html={htmlContent} />
+    
+    {related.length > 0 && (
+      <section class="mt-16 pt-10 border-t border-border">
+        <h2 class="text-xl font-bold mb-6">Bài viết liên quan</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {related.map(r => (
+            <a href={`/bai-viet/${r.data.slug}`} class="block p-4 bg-surface border border-border rounded-lg hover:border-accent transition-colors">
+              <h3 class="font-semibold text-text line-clamp-2">{r.data.title}</h3>
+              <p class="text-sm text-text-muted mt-1 line-clamp-2">{r.data.excerpt}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <MobileBottomNav client:load />
+</BaseLayout>

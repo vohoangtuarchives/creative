@@ -1,0 +1,33 @@
+---
+interface Props {
+  article: any;
+}
+const { article } = Astro.props;
+const data = article.data;
+const date = data.created_at ? new Date(data.created_at).toLocaleDateString('vi-VN') : '';
+---
+<article class="group bg-surface border border-border rounded-xl overflow-hidden hover:border-accent/40 transition-all duration-300">
+  <a href={`/bai-viet/${data.slug}`} class="block">
+    <div class="aspect-video bg-surface-2 overflow-hidden">
+      {data.thumbnail ? (
+        <img src={data.thumbnail} alt={data.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center text-text-muted">
+          <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+        </div>
+      )}
+    </div>
+    <div class="p-5">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-xs font-medium text-accent bg-accent/10 px-2 py-0.5 rounded-full">{data.topic}</span>
+        <span class="text-xs text-text-muted">{data.read_time} phút đọc</span>
+      </div>
+      <h2 class="text-lg font-bold text-text group-hover:text-accent transition-colors line-clamp-2">{data.title}</h2>
+      <p class="mt-2 text-sm text-text-muted line-clamp-2">{data.excerpt}</p>
+      <div class="mt-4 flex items-center justify-between text-xs text-text-muted">
+        <span>{date}</span>
+        <span>{data.word_count.toLocaleString('vi')} từ</span>
+      </div>
+    </div>
+  </a>
+</article>

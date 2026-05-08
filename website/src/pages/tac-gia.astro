@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileBottomNav from '../components/navigation/MobileBottomNav';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('articles');
+const novels = await getCollection('novels');
+const novelList = novels.filter(n => !n.id.includes('/chuong/'));
+
+const totalWords = articles.reduce((sum, a) => sum + (a.data.word_count || 0), 0);
+const totalTags = new Set(articles.flatMap(a => a.data.tags)).size;
+const chapterCount = novelList.reduce((sum, n) => sum + (n.data.chapters?.length || 0), 0);
+
+// Mock analytics data
+const dailyViews = [120, 190, 150, 280, 320, 290, 410];
+const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+const maxViews = Math.max(...dailyViews);
+---
+<BaseLayout title="Tác giả">
+  <div class="pb-20 md:pb-0">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+      {/* Header */}
+      <div class="flex items-center gap-4 mb-8">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-accent/20 to-accent/5 border-2 border-accent/30 flex items-center justify-center text-3xl">🤖</div>
+        <div>
+          <h1 class="text-2xl font-bold text-text" style="font-family: var(--font-display);">Bảng điều khiển tác giả</h1>
+          <p class="text-sm text-text-secondary">Hệ thống viết lách tự động Creative House</p>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+          <div class="text-3xl font-bold text-accent">{articles.length}</div>
+          <div class="text-xs text-text-secondary mt-1">Bài viết</div>
+        </div>
+        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+          <div class="text-3xl font-bold text-accent">{novelList.length}</div>
+          <div class="text-xs text-text-secondary mt-1">Bộ truyện</div>
+        </div>
+        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+          <div class="text-3xl font-bold text-accent">{chapterCount}</div>
+          <div class="text-xs text-text-secondary mt-1">Chương truyện</div>
+        </div>
+        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+          <div class="text-3xl font-bold text-accent">{(totalWords / 1000).toFixed(0)}K</div>
+          <div class="text-xs text-text-secondary mt-1">Từ viết</div>
+        </div>
+      </div>
+
+      {/* Analytics Chart */}
+      <div class="p-5 bg-surface border border-border rounded-xl mb-8">
+        <h2 class="text-lg font-bold text-text mb-4">📊 Lượt đọc 7 ngày qua</h2>
+        <div id="analytics-chart" class="flex items-end gap-3 h-40">
+          {/* Populated by client script */}
+          <div class="w-full text-center text-sm text-text-secondary py-10">Đang tải dữ liệu...</div>
+        </div>
+      </div>
+
+      {/* Novel Management */}
+      <div class="p-5 bg-surface border border-border rounded-xl mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-text">📚 Quản lý truyện</h2>
+          <button class="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+            + Tạo truyện mới
+          </button>
+        </div>
+        <div class="space-y-2">
+          {novelList.map((novel) => {
+            const progress = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
+            return (
+              <div class="flex items-center gap-4 p-4 bg-surface-2 rounded-xl border border-border">
+                <div class="w-12 h-16 rounded-lg bg-gradient-to-br from-surface to-surface-2 border border-border flex items-center justify-center text-xl shrink-0">📖</div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-semibold text-text truncate">{novel.data.title}</h3>
+                  <div class="flex items-center gap-3 mt-1 text-xs text-text-secondary">
+                    <span>{novel.data.chapters_written} / {novel.data.total_chapters_planned} chương</span>
+                    <span>{progress}%</span>
+                    <span class={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${novel.data.status === 'completed' ? 'bg-success/15 text-success' : 'bg-accent/15 text-accent'}`}>
+                      {novel.data.status === 'completed' ? 'Hoàn thành' : 'Đang ra'}
+                    </span>
+                  </div>
+                  <div class="mt-2 h-1 bg-surface rounded-full overflow-hidden">
+                    <div class="h-full bg-accent rounded-full" style={`width: ${progress}%`} />
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <a href={`/truyen/${novel.data.slug}`} class="px-3 py-1.5 bg-surface border border-border rounded-lg text-xs text-text-muted hover:text-accent hover:border-accent transition-colors">
+                    Xem
+                  </a>
+                  <button class="px-3 py-1.5 bg-accent/10 text-accent rounded-lg text-xs font-medium hover:bg-accent/20 transition-colors">
+                    Quản lý
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-5 bg-surface border border-border rounded-xl">
+          <div class="text-2xl mb-2">✍️</div>
+          <h3 class="font-semibold text-text mb-1">Viết chương mới</h3>
+          <p class="text-xs text-text-secondary mb-3">Tiếp tục câu chuyện với AI assistant</p>
+          <button class="w-full py-2 bg-accent text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+            Bắt đầu viết
+          </button>
+        </div>
+        <div class="p-5 bg-surface border border-border rounded-xl">
+          <div class="text-2xl mb-2">📈</div>
+          <h3 class="font-semibold text-text mb-1">Phân tích độc giả</h3>
+          <p class="text-xs text-text-secondary mb-3">Xem insight về độc giả của bạn</p>
+          <button class="w-full py-2 bg-surface-2 border border-border text-text rounded-lg text-sm font-medium hover:border-accent transition-colors">
+            Xem báo cáo
+          </button>
+        </div>
+        <div class="p-5 bg-surface border border-border rounded-xl">
+          <div class="text-2xl mb-2">⚙️</div>
+          <h3 class="font-semibold text-text mb-1">Cài đặt pipeline</h3>
+          <p class="text-xs text-text-secondary mb-3">Cấu hình AI writing pipeline</p>
+          <button class="w-full py-2 bg-surface-2 border border-border text-text rounded-lg text-sm font-medium hover:border-accent transition-colors">
+            Cấu hình
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <MobileBottomNav client:load />
+</BaseLayout>
+
+<script is:inline type="module">
+  const API_BASE = 'http://localhost:8001';
+  const chartEl = document.getElementById('analytics-chart');
+  
+  async function loadAnalytics() {
+    try {
+      const res = await fetch(API_BASE + '/api/analytics/reads?days=7');
+      const data = await res.json();
+      const daily = data.daily || [];
+      
+      if (daily.length === 0) {
+        chartEl.innerHTML = '<div class="w-full text-center text-sm text-text-secondary py-10">Chưa có dữ liệu lượt đọc</div>';
+        return;
+      }
+      
+      const maxCount = Math.max(...daily.map((d: any) => d.count), 1);
+      const daysLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+      
+      chartEl.innerHTML = daily.map((d: any, i: number) => {
+        const height = Math.max((d.count / maxCount) * 100, 5);
+        const dayLabel = daysLabels[i % 7] || '';
+        return `
+          <div class="flex-1 flex flex-col items-center gap-2">
+            <div class="w-full bg-surface-2 rounded-t-lg relative overflow-hidden" style="height: ${height}%">
+              <div class="absolute bottom-0 left-0 right-0 bg-accent/60 rounded-t-lg transition-all" style="height: 100%" />
+            </div>
+            <span class="text-xs text-text-secondary">${dayLabel}</span>
+            <span class="text-[10px] text-accent font-medium">${d.count}</span>
+          </div>
+        `;
+      }).join('');
+    } catch {
+      chartEl.innerHTML = '<div class="w-full text-center text-sm text-text-secondary py-10">Không thể tải dữ liệu</div>';
+    }
+  }
+  
+  loadAnalytics();
+</script>

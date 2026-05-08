@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Hệ thống | Creative House{% endblock %}
+{% block header %}Hệ thống{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+  <!-- Health -->
+  <div class="card">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">Trạng thái hệ thống</h3>
+    <div class="space-y-4">
+      <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-sm text-gray-600">Disk usage</span>
+        <div class="flex items-center gap-3">
+          <div class="w-32 bg-gray-200 rounded-full h-2">
+            <div class="h-2 rounded-full {{ 'bg-green-500' if health.disk_pct < 70 else 'bg-amber-500' if health.disk_pct < 85 else 'bg-rose-500' }}" style="width: {{ health.disk_pct }}%"></div>
+          </div>
+          <span class="text-sm font-medium">{{ health.disk_pct }}%</span>
+        </div>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-sm text-gray-600">Disk</span>
+        <span class="text-sm font-medium">{{ health.disk_used_gb }} / {{ health.disk_total_gb }} GB</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-sm text-gray-600">Articles</span>
+        <span class="text-sm font-medium">{{ health.articles }}</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-sm text-gray-600">Novels</span>
+        <span class="text-sm font-medium">{{ health.novels }}</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+        <span class="text-sm text-gray-600">Circuit Open</span>
+        <span class="text-sm font-medium {{ 'text-rose-600' if health.circuit_open_count > 0 else 'text-green-600' }}">{{ health.circuit_open_count }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Costs -->
+  <div class="card">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">Chi phí 7 ngày</h3>
+    <p class="text-3xl font-bold text-gray-800 mb-1">${{ cost_summary.total_cost }}</p>
+    <p class="text-sm text-gray-500 mb-4">{{ cost_summary.total_calls }} calls • {{ "{:,}".format(cost_summary.total_tokens) }} tokens</p>
+    <div class="space-y-2 mb-4">
+      {% for p in cost_summary.by_provider %}
+      <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+        <span class="text-sm text-gray-600">{{ p.provider }}</span>
+        <span class="text-sm font-medium">{{ p.calls }} calls / ${{ "{:.4f}".format(p.cost) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <h4 class="text-sm font-semibold text-gray-700 mb-2">Theo ngày</h4>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead class="bg-gray-50 text-gray-500">
+          <tr><th class="px-2 py-1 text-left">Ngày</th><th class="px-2 py-1 text-right">Calls</th><th class="px-2 py-1 text-right">Cost</th></tr>
+        </thead>
+        <tbody>
+          {% for d in cost_summary.daily %}
+          <tr class="border-b border-gray-100">
+            <td class="px-2 py-1">{{ d.day }}</td>
+            <td class="px-2 py-1 text-right">{{ d.calls }}</td>
+            <td class="px-2 py-1 text-right">${{ "{:.4f}".format(d.cost) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Circuit Breakers -->
+<div class="card mb-8">
+  <h3 class="text-lg font-semibold text-gray-800 mb-4">Circuit Breakers</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for name, cb in health.circuit_breakers.items() %}
+    <div class="border rounded-lg p-4 {{ 'border-rose-200 bg-rose-50' if cb.state == 'open' else 'border-green-200 bg-green-50' if cb.state == 'closed' else 'border-amber-200 bg-amber-50' }}">
+      <div class="flex justify-between items-center mb-2">
+        <span class="font-medium text-gray-800">{{ name }}</span>
+        <span class="px-2 py-0.5 rounded text-xs font-bold uppercase {{ 'bg-rose-500 text-white' if cb.state == 'open' else 'bg-green-500 text-white' if cb.state == 'closed' else 'bg-amber-500 text-white' }}">{{ cb.state }}</span>
+      </div>
+      <div class="text-xs text-gray-600 space-y-1">
+        <p>Failures: {{ cb.failure_count }}</p>
+        <p>Successes: {{ cb.success_count }}</p>
+        <p>Timeout: {{ cb.recovery_timeout }}s</p>
+        <p>Last failure: {{ cb.last_failure[:19] if cb.last_failure else 'None' }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Topics -->
+<div class="card">
+  <h3 class="text-lg font-semibold text-gray-800 mb-4">Topic Pool (Top 50)</h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+        <tr><th class="px-4 py-3 text-left">Topic</th><th class="px-4 py-3 text-left">Category</th><th class="px-4 py-3 text-center">Trend</th><th class="px-4 py-3 text-center">Saturation</th><th class="px-4 py-3 text-center">Used</th></tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for t in topics %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3">{{ t.topic }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ t.category }}</td>
+          <td class="px-4 py-3 text-center">
+            <div class="w-16 bg-gray-200 rounded-full h-1.5 mx-auto">
+              <div class="bg-blue-500 h-1.5 rounded-full" style="width: {{ t.trend_score * 10 }}%"></div>
+            </div>
+            <span class="text-xs text-gray-500">{{ t.trend_score }}</span>
+          </td>
+          <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded text-xs {{ 'bg-green-100 text-green-700' if t.saturation == 'low' else 'bg-amber-100 text-amber-700' if t.saturation == 'medium' else 'bg-rose-100 text-rose-700' }}">{{ t.saturation }}</span></td>
+          <td class="px-4 py-3 text-center">{{ t.times_used }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileBottomNav from '../components/navigation/MobileBottomNav';
+import { getCollection } from 'astro:content';
+
+const allNovels = await getCollection('novels');
+const novels = allNovels.filter(n => !n.id.includes('/chuong/'));
+
+// Mock community posts with localStorage keys
+const posts = novels.slice(0, 5).map((novel, i) => ({
+  id: `post-${i}`,
+  novelSlug: novel.data.slug,
+  novelTitle: novel.data.title,
+  author: `User${Math.floor(Math.random() * 1000)}`,
+  avatar: "👤",
+  title: `Thảo luận về ${novel.data.title}`,
+  content: `Có ai đang theo dõi bộ này không? Mình thấy plot twist chương ${novel.data.chapters_written} rất hay!`,
+  likes: Math.floor(Math.random() * 50) + 5,
+  comments: Math.floor(Math.random() * 20) + 1,
+  time: `${Math.floor(Math.random() * 24)} giờ trước`,
+  tags: ["Thảo luận", "Spoiler"],
+}));
+---
+<BaseLayout title="Cộng đồng" description="Diễn đàn thảo luận truyện">
+  <div class="pb-20 md:pb-0">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-2xl font-bold text-text mb-1" style="font-family: var(--font-display);">Cộng đồng</h1>
+          <p class="text-sm text-text-secondary">Thảo luận, chia sẻ và kết nối với độc giả khác</p>
+        </div>
+        <button 
+          id="btn-create-post"
+          class="px-4 py-2 bg-accent text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity shadow-lg shadow-accent/25"
+        >
+          + Tạo bài viết
+        </button>
+      </div>
+
+      {/* Create Post Form */}
+      <div id="create-post-form" class="hidden mb-6 p-5 bg-surface border border-border rounded-2xl">
+        <h3 class="text-sm font-semibold text-text mb-3">Tạo bài viết mới</h3>
+        <input 
+          id="post-title" 
+          type="text" 
+          placeholder="Tiêu đề" 
+          class="w-full px-4 py-2.5 bg-surface-2 border border-border rounded-xl text-sm text-text placeholder:text-text-muted focus:outline-none focus:border-accent mb-3"
+        />
+        <textarea 
+          id="post-content" 
+          rows="3" 
+          placeholder="Nội dung..." 
+          class="w-full px-4 py-2.5 bg-surface-2 border border-border rounded-xl text-sm text-text placeholder:text-text-muted focus:outline-none focus:border-accent mb-3 resize-none"
+        ></textarea>
+        <div class="flex items-center gap-2">
+          <select id="post-tag" class="px-3 py-2 bg-surface-2 border border-border rounded-lg text-sm text-text">
+            <option value="Thảo luận">Thảo luận</option>
+            <option value="Review">Review</option>
+            <option value="Fan club">Fan club</option>
+            <option value="Spoiler">Spoiler</option>
+          </select>
+          <button id="btn-submit-post" class="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+            Đăng
+          </button>
+          <button id="btn-cancel-post" class="px-4 py-2 bg-surface-2 border border-border text-text rounded-lg text-sm hover:border-accent transition-colors">
+            Hủy
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div class="flex gap-1 mb-6 bg-surface-2 rounded-xl p-1">
+        {["Tất cả", "Thảo luận", "Fan club", "Spoiler", "Review"].map((tab, i) => (
+          <button class={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${i === 0 ? "bg-surface text-accent shadow-sm" : "text-text-muted hover:text-text"}`}>
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {/* Posts */}
+      <div id="posts-container" class="space-y-4">
+        {posts.map((post) => (
+          <div class="post-card p-5 bg-surface border border-border rounded-2xl hover:border-accent/20 transition-all" data-post-id={post.id}>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center text-lg">{post.avatar}</div>
+              <div>
+                <div class="text-sm font-medium text-text">{post.author}</div>
+                <div class="text-xs text-text-secondary">{post.time}</div>
+              </div>
+              <div class="ml-auto flex gap-1.5">
+                {post.tags.map((tag: string) => (
+                  <span class={`px-2 py-0.5 rounded-full text-[10px] font-medium ${tag === "Spoiler" ? "bg-warning/15 text-warning" : "bg-accent/10 text-accent"}`}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <a href={`/truyen/${post.novelSlug}`} class="text-sm text-accent hover:opacity-80 transition-opacity mb-2 block">
+              📖 {post.novelTitle}
+            </a>
+            <h3 class="font-semibold text-text mb-1">{post.title}</h3>
+            <p class="text-sm text-text-secondary line-clamp-2">{post.content}</p>
+            <div class="flex items-center gap-4 mt-4">
+              <button class="vote-up flex items-center gap-1.5 text-sm text-text-muted hover:text-accent transition-colors" data-post-id={post.id}>
+                <span>▲</span> <span class="vote-count">{post.likes}</span>
+              </button>
+              <button class="vote-down flex items-center gap-1.5 text-sm text-text-muted hover:text-danger transition-colors" data-post-id={post.id}>
+                <span>▼</span>
+              </button>
+              <button class="flex items-center gap-1.5 text-sm text-text-muted hover:text-accent transition-colors">
+                <span>💬</span> {post.comments}
+              </button>
+              <button class="flex items-center gap-1.5 text-sm text-text-muted hover:text-accent transition-colors ml-auto">
+                <span>↗️</span> Chia sẻ
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div id="api-posts-container" class="space-y-4 hidden"></div>
+    </div>
+  </div>
+
+  <MobileBottomNav client:load />
+
+  <script>
+    // Toggle create post form
+    const btnCreate = document.getElementById('btn-create-post');
+    const form = document.getElementById('create-post-form');
+    const btnCancel = document.getElementById('btn-cancel-post');
+    const btnSubmit = document.getElementById('btn-submit-post');
+
+    btnCreate?.addEventListener('click', () => form?.classList.remove('hidden'));
+    btnCancel?.addEventListener('click', () => form?.classList.add('hidden'));
+
+    btnSubmit?.addEventListener('click', () => {
+      const title = (document.getElementById('post-title') as HTMLInputElement)?.value;
+      const content = (document.getElementById('post-content') as HTMLTextAreaElement)?.value;
+      const tag = (document.getElementById('post-tag') as HTMLSelectElement)?.value;
+      
+      if (!title || !content) {
+        alert('Vui lòng nhập tiêu đề và nội dung');
+        return;
+      }
+
+      const posts: any[] = JSON.parse(localStorage.getItem('ch-community-posts') || '[]');
+      posts.unshift({
+        id: 'post-' + Date.now(),
+        title,
+        content,
+        tag,
+        author: 'Bạn',
+        avatar: '👤',
+        time: 'Vừa xong',
+        likes: 0,
+        comments: 0,
+      });
+      localStorage.setItem('ch-community-posts', JSON.stringify(posts));
+      
+      (document.getElementById('post-title') as HTMLInputElement).value = '';
+      (document.getElementById('post-content') as HTMLTextAreaElement).value = '';
+      form?.classList.add('hidden');
+      window.location.reload();
+    });
+
+    // Upvote / Downvote
+    document.querySelectorAll('.vote-up').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-post-id');
+        const votes: Record<string, number> = JSON.parse(localStorage.getItem('ch-votes') || '{}');
+        const current = votes[id!] || 0;
+        votes[id!] = current === 1 ? 0 : 1;
+        localStorage.setItem('ch-votes', JSON.stringify(votes));
+        
+        const countEl = btn.querySelector('.vote-count');
+        if (countEl) {
+          const base = parseInt(countEl.textContent || '0');
+          countEl.textContent = String(base + (votes[id!] === 1 ? 1 : -1));
+        }
+        (btn as HTMLElement).style.color = votes[id!] === 1 ? '#FF6F00' : '';
+      });
+    });
+
+    document.querySelectorAll('.vote-down').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-post-id');
+        const votes: Record<string, number> = JSON.parse(localStorage.getItem('ch-votes') || '{}');
+        const current = votes[id!] || 0;
+        votes[id!] = current === -1 ? 0 : -1;
+        localStorage.setItem('ch-votes', JSON.stringify(votes));
+        (btn as HTMLElement).style.color = votes[id!] === -1 ? '#F44336' : '';
+      });
+    });
+  </script>
+
+  <script is:inline type="module">
+    const API_BASE = 'http://localhost:8001';
+    
+    async function loadRecentComments() {
+      try {
+        const res = await fetch(API_BASE + '/api/comments/recent?limit=20');
+        const data = await res.json();
+        const comments = data.comments || [];
+        
+        if (comments.length === 0) return;
+        
+        const container = document.getElementById('api-posts-container');
+        const mockContainer = document.getElementById('posts-container');
+        if (!container || !mockContainer) return;
+        
+        container.classList.remove('hidden');
+        mockContainer.classList.add('hidden');
+        
+        container.innerHTML = comments.map((c) => {
+          const time = new Date(c.created_at).toLocaleDateString('vi-VN');
+          return `
+            <div class="post-card p-5 bg-surface border border-border rounded-2xl hover:border-accent/20 transition-all">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-lg">💬</div>
+                <div>
+                  <div class="text-sm font-medium text-text">${c.author_name}</div>
+                  <div class="text-xs text-text-secondary">${time}</div>
+                </div>
+                <div class="ml-auto">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-accent/10 text-accent">Bình luận</span>
+                </div>
+              </div>
+              <a href="/truyen/${c.novel_slug}/chuong/${c.chapter_number}" class="text-sm text-accent hover:opacity-80 transition-opacity mb-2 block">
+                📖 ${c.novel_title} — Chương ${c.chapter_number}
+              </a>
+              <p class="text-sm text-text-secondary">${c.text}</p>
+              <div class="flex items-center gap-4 mt-4">
+                <button class="flex items-center gap-1.5 text-sm text-text-muted hover:text-accent transition-colors">
+                  <span>▲</span> Thích
+                </button>
+                <a href="/truyen/${c.novel_slug}/chuong/${c.chapter_number}" class="text-sm text-text-muted hover:text-accent transition-colors ml-auto">
+                  Xem chương →
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch {
+        // Keep mock posts
+      }
+    }
+    
+    loadRecentComments();
+  </script>
+</BaseLayout>

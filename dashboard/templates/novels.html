@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Tiểu thuyết | Creative House{% endblock %}
+{% block header %}Tiểu thuyết{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+        <tr>
+          <th class="px-4 py-3 text-left">Tên</th>
+          <th class="px-4 py-3 text-left">Thể loại</th>
+          <th class="px-4 py-3 text-center">Tiến độ</th>
+          <th class="px-4 py-3 text-right">Chương</th>
+          <th class="px-4 py-3 text-right">Từ</th>
+          <th class="px-4 py-3 text-left">Cập nhật</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for n in novels %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 font-medium"><a href="/novels/{{ n.slug }}" class="text-blue-600 hover:underline">{{ n.title }}</a></td>
+          <td class="px-4 py-3 text-gray-500">{{ n.genre }}</td>
+          <td class="px-4 py-3">
+            <div class="flex items-center justify-center">
+              <div class="w-32 bg-gray-200 rounded-full h-2 mr-2">
+                <div class="bg-blue-500 h-2 rounded-full" style="width: {{ n.progress_pct }}%"></div>
+              </div>
+              <span class="text-xs text-gray-500">{{ n.progress_pct }}%</span>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-right">{{ n.chapters_written }}/{{ n.total_chapters_planned }}</td>
+          <td class="px-4 py-3 text-right text-gray-600">{{ "{:,}".format(n.total_words) }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ n.updated_at[:10] if n.updated_at else '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

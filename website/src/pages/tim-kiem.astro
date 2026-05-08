@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileBottomNav from '../components/navigation/MobileBottomNav';
+import SearchInterface from '../components/search/SearchInterface';
+import { getCollection } from 'astro:content';
+
+const allNovels = await getCollection('novels');
+const novels = allNovels
+  .filter(n => !n.id.includes('/chuong/'))
+  .map(n => ({
+    slug: n.data.slug,
+    title: n.data.title,
+    genre: n.data.genre,
+    status: n.data.status,
+    chapters_written: n.data.chapters_written,
+    total_chapters_planned: n.data.total_chapters_planned,
+    characters: n.data.characters,
+  }));
+---
+<BaseLayout title="Tìm kiếm" description="Tìm kiếm truyện AI-powered">
+  <div class="pb-20 md:pb-0">
+    <div class="border-b border-border">
+      <div class="max-w-4xl mx-auto px-4 py-6">
+        <h1 class="text-2xl font-bold text-text mb-1" style="font-family: var(--font-display);">Tìm kiếm</h1>
+        <p class="text-sm text-text-secondary">Tìm truyện, thể loại, nhân vật — hoặc dùng AI tìm theo cảm xúc</p>
+      </div>
+    </div>
+    
+    <SearchInterface client:load novels={novels} />
+  </div>
+
+  <MobileBottomNav client:load />
+</BaseLayout>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Job Queue | Creative House{% endblock %}
+{% block header %}Job Queue{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  <div class="card text-center border-l-4 border-blue-500">
+    <p class="text-3xl font-bold text-blue-600">{{ stats.pending }}</p>
+    <p class="text-xs text-blue-500 uppercase">Pending</p>
+  </div>
+  <div class="card text-center border-l-4 border-amber-500">
+    <p class="text-3xl font-bold text-amber-600">{{ stats.running }}</p>
+    <p class="text-xs text-amber-500 uppercase">Running</p>
+  </div>
+  <div class="card text-center border-l-4 border-green-500">
+    <p class="text-3xl font-bold text-green-600">{{ stats.completed }}</p>
+    <p class="text-xs text-green-500 uppercase">Completed</p>
+  </div>
+  <div class="card text-center border-l-4 border-rose-500">
+    <p class="text-3xl font-bold text-rose-600">{{ stats.failed }}</p>
+    <p class="text-xs text-rose-500 uppercase">Failed</p>
+  </div>
+</div>
+
+{% macro job_table(title, jobs, color) %}
+<div class="card mb-8">
+  <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ title }} ({{ jobs|length }})</h3>
+  {% if jobs %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+        <tr><th class="px-4 py-3 text-left">ID</th><th class="px-4 py-3 text-left">Type</th><th class="px-4 py-3 text-left">Payload</th><th class="px-4 py-3 text-left">Created</th><th class="px-4 py-3 text-left">Retries</th><th class="px-4 py-3 text-left">Error</th></tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for j in jobs %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 font-mono text-xs">{{ j.id }}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-medium bg-{{ color }}-100 text-{{ color }}-700">{{ j.job_type }}</span></td>
+          <td class="px-4 py-3 text-xs text-gray-600 max-w-xs truncate">{{ j.payload }}</td>
+          <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ j.created_at }}</td>
+          <td class="px-4 py-3 text-center">{{ j.retries }}</td>
+          <td class="px-4 py-3 text-xs text-rose-600 max-w-xs truncate">{{ j.error or '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-gray-400 text-sm">Không có job nào.</p>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{{ job_table("Pending", pending, "blue") }}
+{{ job_table("Running", running, "amber") }}
+{{ job_table("Completed", completed, "green") }}
+{{ job_table("Failed", failed, "rose") }}
+{% endblock %}

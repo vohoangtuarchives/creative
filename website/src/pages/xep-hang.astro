@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileBottomNav from '../components/navigation/MobileBottomNav';
+import { getCollection } from 'astro:content';
+import { getGenreColor } from '../components/story/genreColors';
+
+const allNovels = await getCollection('novels');
+const novels = allNovels.filter(n => !n.id.includes('/chuong/'));
+
+// Sort variants
+const hotNovels = [...novels].sort((a, b) => b.data.chapters_written - a.data.chapters_written).slice(0, 10);
+const trendingNovels = [...novels].sort((a, b) => (b.data.characters?.length || 0) - (a.data.characters?.length || 0)).slice(0, 10);
+const newNovels = [...novels].slice(-5).reverse();
+
+function formatCount(n: number): string {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
+  if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
+  return String(n);
+}
+
+function getRankStyle(index: number) {
+  if (index === 0) return "bg-warning/20 text-warning border-warning/30";
+  if (index === 1) return "bg-text-muted/20 text-text-muted border-text-muted/30";
+  if (index === 2) return "bg-accent/20 text-accent border-accent/30";
+  return "bg-surface-2 text-text-muted border-border";
+}
+---
+<BaseLayout title="Xếp hạng" description="Bảng xếp hạng truyện hot, trending, mới">
+  <div class="pb-20 md:pb-0">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+      <h1 class="text-2xl font-bold text-text mb-2" style="font-family: var(--font-display);">Bảng xếp hạng</h1>
+      <p class="text-sm text-text-secondary mb-8">Khám phá truyện được yêu thích nhất</p>
+
+      {/* Hot Ranking */}
+      <section class="mb-12">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="text-2xl">🔥</span>
+          <h2 class="text-lg font-bold text-text">Đang hot</h2>
+          <span class="text-xs text-text-secondary">Top 10</span>
+        </div>
+        <div id="rankings-container" class="space-y-2">
+          {/* Populated by client script */}
+          {hotNovels.slice(0, 5).map((novel, i) => {
+            const progress = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
+            return (
+              <div class="ranking-skeleton flex items-center gap-4 p-4 bg-surface border border-border rounded-xl">
+                <div class={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border ${getRankStyle(i)}`}>
+                  {i + 1}
+                </div>
+                <div class="w-14 h-20 shrink-0 rounded-lg bg-surface-2 animate-pulse" />
+                <div class="flex-1 min-w-0">
+                  <div class="h-4 bg-surface-2 rounded w-3/4 animate-pulse mb-2" />
+                  <div class="h-3 bg-surface-2 rounded w-1/2 animate-pulse" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Trending */}
+      <section class="mb-12">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="text-2xl">📈</span>
+          <h2 class="text-lg font-bold text-text">Trending</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {trendingNovels.map((novel, i) => (
+            <a href={`/truyen/${novel.data.slug}`} class="flex items-center gap-3 p-3 bg-surface border border-border rounded-xl hover:border-accent/40 transition-all group">
+              <div class={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border ${getRankStyle(i)}`}>
+                {i + 1}
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-sm font-medium text-text group-hover:text-accent transition-colors truncate">{novel.data.title}</h3>
+                <p class="text-xs text-text-secondary">{novel.data.chapters_written} chương</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* New */}
+      <section>
+        <div class="flex items-center gap-2 mb-5">
+          <span class="text-2xl">✨</span>
+          <h2 class="text-lg font-bold text-text">Mới ra mắt</h2>
+        </div>
+        <div class="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4">
+          {newNovels.map((novel) => {
+            const progress = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
+            return (
+              <a href={`/truyen/${novel.data.slug}`} class="snap-start shrink-0 w-48 group">
+                <div class="aspect-[2/3] rounded-xl bg-gradient-to-br from-surface-2 to-surface border border-border flex items-center justify-center text-4xl mb-2 group-hover:border-accent/40 transition-all">
+                  📖
+                </div>
+                <h3 class="text-sm font-medium text-text group-hover:text-accent transition-colors line-clamp-2">{novel.data.title}</h3>
+                <div class="flex items-center gap-2 mt-1 text-xs text-text-secondary">
+                  <span>{novel.data.chapters_written} chương</span>
+                  <span class="text-success bg-success/10 px-1.5 py-0.5 rounded-full">Mới</span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <MobileBottomNav client:load />
+</BaseLayout>
+
+<script is:inline type="module">
+  const API_BASE = 'http://localhost:8001';
+  
+  async function loadRankings() {
+    try {
+      const res = await fetch(API_BASE + '/api/rankings?limit=20');
+      const data = await res.json();
+      const novels = data.novels || [];
+      
+      const container = document.getElementById('rankings-container');
+      if (!container) return;
+      
+      if (novels.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-sm text-text-secondary">Chưa có dữ liệu xếp hạng</div>';
+        return;
+      }
+      
+      const rankColors = [
+        'bg-warning/20 text-warning border-warning/30',
+        'bg-text-muted/20 text-text-muted border-text-muted/30',
+        'bg-accent/20 text-accent border-accent/30',
+      ];
+      
+      container.innerHTML = novels.slice(0, 10).map((n: any, i: number) => {
+        const progress = Math.round((n.chapters_written / (n.total_chapters_planned || 1)) * 100);
+        const rankStyle = rankColors[i] || 'bg-surface-2 text-text-muted border-border';
+        const views = n.total_reads || 0;
+        return `
+          <a href="/truyen/${n.slug}" class="flex items-center gap-4 p-4 bg-surface border border-border rounded-xl hover:border-accent/40 transition-all group">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border ${rankStyle}">
+              ${i + 1}
+            </div>
+            <div class="w-14 h-20 shrink-0 rounded-lg bg-gradient-to-br from-surface-2 to-surface border border-border flex items-center justify-center text-lg">
+              📖
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold text-text group-hover:text-accent transition-colors truncate">${n.title}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                ${(n.genre || []).slice(0, 2).map((g: string) => `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-2 text-text-secondary">${g}</span>`).join('')}
+              </div>
+              <div class="flex items-center gap-3 mt-2 text-xs text-text-secondary">
+                <span>${views} lượt đọc</span>
+                <span>${n.chapters_written} chương</span>
+                <span>${progress}%</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+    } catch {
+      // Keep skeleton fallback
+    }
+  }
+  
+  loadRankings();
+</script>

@@ -1,0 +1,85 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const navLinks = [
+  { href: '/', label: 'Trang chủ' },
+  { href: '/truyen', label: 'Truyện' },
+  { href: '/tac-gia', label: 'Tác giả' },
+];
+---
+<header id="site-header" class="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md transition-all duration-300">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between transition-all duration-300" id="header-inner">
+    <a href="/" class="flex items-center gap-2 text-lg font-bold text-accent hover:opacity-90 transition-opacity">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+      <span class="header-logo-text">Creative House</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-6">
+      {navLinks.map(link => (
+        <a href={link.href} class="text-sm font-medium text-text-muted hover:text-accent transition-colors relative group">
+          {link.label}
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all group-hover:w-full" />
+        </a>
+      ))}
+    </nav>
+    <div class="flex items-center gap-3">
+      <a href="/thong-bao" class="relative text-text-muted hover:text-accent transition-colors" aria-label="Thông báo">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        </svg>
+        <span id="header-notif-badge" class="absolute -top-1 -right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-danger text-white text-[9px] font-bold flex items-center justify-center hidden">0</span>
+      </a>
+      <ThemeToggle />
+      <a href="/rss.xml" class="text-text-muted hover:text-accent transition-colors hidden sm:block" aria-label="RSS Feed">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5c7.18 0 13 5.82 13 13M6 11a7 7 0 017 7m-6 0a1 1 0 11-2 0 1 1 0 012 0z" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline type="module">
+  const API_BASE = 'http://localhost:8001';
+  const readerId = localStorage.getItem('ch-reader-id') || crypto.randomUUID();
+  localStorage.setItem('ch-reader-id', readerId);
+
+  // Fetch unread notification count
+  try {
+    fetch(API_BASE + '/api/notifications?limit=50', {
+      headers: { 'X-Reader-ID': readerId }
+    })
+    .then(r => r.json())
+    .then(data => {
+      const unread = (data.notifications || []).filter((n: any) => !n.is_read).length;
+      const badge = document.getElementById('header-notif-badge');
+      if (badge && unread > 0) {
+        badge.textContent = unread > 9 ? '9+' : String(unread);
+        badge.classList.remove('hidden');
+      }
+    })
+    .catch(() => {});
+  } catch {}
+</script>
+
+<script>
+  const header = document.getElementById('site-header');
+  const headerInner = document.getElementById('header-inner');
+  
+  if (header && headerInner) {
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        header.classList.add('border-border/50');
+        header.classList.remove('border-border');
+        headerInner.classList.add('h-11');
+        headerInner.classList.remove('h-14');
+      } else {
+        header.classList.add('border-border');
+        header.classList.remove('border-border/50');
+        headerInner.classList.add('h-14');
+        headerInner.classList.remove('h-11');
+      }
+    }, { passive: true });
+  }
+</script>

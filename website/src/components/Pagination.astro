@@ -1,0 +1,26 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string;
+}
+const { currentPage, totalPages, baseUrl } = Astro.props;
+const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+---
+<nav class="flex items-center justify-center gap-2 mt-12">
+  {currentPage > 1 && (
+    <a href={`${baseUrl}${currentPage === 2 ? '' : `/${currentPage - 1}`}`} class="px-3 py-2 rounded-lg bg-surface border border-border text-sm text-text-muted hover:text-accent hover:border-accent transition-colors">
+      ← Trước
+    </a>
+  )}
+  {pages.map(p => (
+    <a href={`${baseUrl}${p === 1 ? '' : `/${p}`}`} class={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${p === currentPage ? 'bg-accent text-white' : 'bg-surface border border-border text-text-muted hover:text-accent hover:border-accent'}`}>
+      {p}
+    </a>
+  ))}
+  {currentPage < totalPages && (
+    <a href={`${baseUrl}/${currentPage + 1}`} class="px-3 py-2 rounded-lg bg-surface border border-border text-sm text-text-muted hover:text-accent hover:border-accent transition-colors">
+      Sau →
+    </a>
+  )}
+</nav>

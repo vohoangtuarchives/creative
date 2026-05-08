@@ -1,0 +1,35 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: creative-house-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: creative-house-n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=creativehouse2025
+      - WEBHOOK_URL=https://tuzy.vn/
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+# NOTE: Gel (EdgeDB) is already running as container 'narrative-edgedb' on port 5656.
+# It was created outside docker-compose. Do not add another container on the same port.
+
+volumes:
+  redis_data:
+  n8n_data:

@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileBottomNav from '../components/navigation/MobileBottomNav';
+
+const pageTitle = "Thư viện của bạn";
+---
+
+<BaseLayout title={pageTitle} description="Thư viện truyện đã lưu">
+  <div class="min-h-screen pb-20 md:pb-0">
+    {/* Header */}
+    <div class="sticky top-0 z-30 bg-bg/90 backdrop-blur-md border-b border-border">
+      <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+        <h1 class="text-lg font-bold text-text">Thư viện</h1>
+        <span class="text-xs text-text-secondary" id="library-count">0 truyện</span>
+      </div>
+    </div>
+
+    {/* Library Grid */}
+    <div class="max-w-3xl mx-auto px-4 py-6">
+      <div id="library-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        {/* Populated by client script */}
+      </div>
+      
+      {/* Empty State */}
+      <div id="library-empty" class="hidden text-center py-16">
+        <div class="text-5xl mb-4 opacity-30">📚</div>
+        <h2 class="text-lg font-semibold text-text mb-2">Thư viện trống</h2>
+        <p class="text-sm text-text-secondary mb-6">Nhấn giữ truyện ở trang chủ để thêm vào thư viện</p>
+        <a href="/" class="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity">
+          Khám phá truyện
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <MobileBottomNav client:load />
+</BaseLayout>
+
+<script is:inline type="module">
+  const API_BASE = 'http://localhost:8001';
+  const readerId = localStorage.getItem('ch-reader-id') || crypto.randomUUID();
+  localStorage.setItem('ch-reader-id', readerId);
+
+  const grid = document.getElementById('library-grid');
+  const empty = document.getElementById('library-empty');
+  const countEl = document.getElementById('library-count');
+
+  // Merge localStorage library with API bookmarks
+  let localSlugs = [];
+  try {
+    localSlugs = JSON.parse(localStorage.getItem('ch-library') || '[]');
+  } catch {}
+
+  async function loadLibrary() {
+    try {
+      const res = await fetch(API_BASE + '/api/bookmarks', {
+        headers: { 'X-Reader-ID': readerId }
+      });
+      const data = await res.json();
+      const bookmarks = data.bookmarks || [];
+      
+      // Merge with localStorage
+      const allSlugs = [...new Set([...localSlugs, ...bookmarks.map(b => b.novel_slug)])];
+      
+      if (countEl) countEl.textContent = `${allSlugs.length} truyện`;
+      
+      if (allSlugs.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      
+      // Fetch novel details from API
+      let novelDetails = [];
+      if (allSlugs.length > 0) {
+        try {
+          const novelRes = await fetch(API_BASE + '/api/novels/by-slugs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Reader-ID': readerId },
+            body: JSON.stringify({ slugs: allSlugs }),
+          });
+          const novelData = await novelRes.json();
+          novelDetails = novelData.novels || [];
+        } catch {}
+      }
+      
+      const novelMap = Object.fromEntries(novelDetails.map((n: any) => [n.slug, n]));
+      
+      grid.innerHTML = allSlugs.map((slug) => {
+        const novel = novelMap[slug];
+        const title = novel?.title || slug;
+        const progress = novel ? Math.round((novel.chapters_written / novel.total_chapters_planned) * 100) : 0;
+        return `
+          <a href="/truyen/${slug}" class="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent/40 transition-all">
+            <div class="aspect-[2/3] bg-gradient-to-br from-surface-2 to-surface flex items-center justify-center text-4xl group-hover:scale-105 transition-transform">
+              📖
+            </div>
+            <div class="p-3">
+              <h3 class="text-sm font-medium text-text line-clamp-1">${title}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] text-text-secondary">${novel?.chapters_written || 0} chương</span>
+                <span class="text-[10px] text-accent">${progress}%</span>
+              </div>
+              <div class="mt-1.5 h-1 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-accent rounded-full" style="width: ${progress}%" />
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+    } catch {
+      // Fallback: localStorage only
+      if (localSlugs.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      if (countEl) countEl.textContent = `${localSlugs.length} truyện`;
+      grid.innerHTML = localSlugs.map((slug) => `
+        <a href="/truyen/${slug}" class="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent/40 transition-all">
+          <div class="aspect-[2/3] bg-gradient-to-br from-surface-2 to-surface flex items-center justify-center text-4xl group-hover:scale-105 transition-transform">
+            📖
+          </div>
+          <div class="p-3">
+            <h3 class="text-sm font-medium text-text line-clamp-1">${slug}</h3>
+            <span class="text-[10px] text-text-secondary">Đang đọc</span>
+          </div>
+        </a>
+      `).join('');
+    }
+  }
+
+  loadLibrary();
+</script>
