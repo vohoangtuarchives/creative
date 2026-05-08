@@ -16,13 +16,14 @@ const novels = allNovels.filter(n => !n.id.includes('/chuong/'));
           <p class="text-text-secondary">Khám phá những câu chuyện được viết bởi AI</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {novels.map(novel => {
+          {novels.map((novel, i) => {
             const progress = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
+            const gradientClass = `book-gradient-${(i % 5) + 1}`;
             return (
-              <a href={`/truyen/${novel.data.slug}`} class="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 transition-all duration-500">
-                <div class="aspect-[3/4] bg-gradient-to-br from-surface-2 to-surface flex items-center justify-center relative overflow-hidden">
-                  <span class="text-6xl group-hover:scale-110 transition-transform duration-500">📖</span>
-                  <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" />
+              <a href={`/truyen/${novel.data.slug}`} class="group glass-panel rounded-2xl overflow-hidden hover:shadow-premium transition-all duration-500">
+                <div class={`aspect-[3/4] ${gradientClass} flex flex-col items-center justify-center p-6 text-center relative overflow-hidden border-b border-border/10`}>
+                  <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-500" />
+                  <span class="relative z-10 text-white font-bold text-2xl drop-shadow-lg group-hover:scale-105 transition-transform duration-500">{novel.data.title}</span>
                 </div>
                 <div class="p-5">
                   <h2 class="text-lg font-bold text-text group-hover:text-accent transition-colors">{novel.data.title}</h2>

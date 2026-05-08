@@ -22,6 +22,7 @@ const data = novel.data;
 const progress = Math.round((data.chapters_written / data.total_chapters_planned) * 100);
 const chapters = data.chapters || [];
 const latestChapter = chapters[chapters.length - 1];
+const gradientClass = 'book-gradient-' + ((data.slug.length % 5) + 1);
 
 const allNovels = await getCollection('novels');
 const novels = allNovels.filter(n => !n.id.includes('/chuong/'));
@@ -70,9 +71,10 @@ const statusBadge = getStatusBadge(data.status);
       {/* Story Header */}
       <div class="flex flex-col md:flex-row gap-6 md:gap-8">
         {/* Cover placeholder */}
-        <div class="shrink-0 mx-auto md:mx-0">
-          <div class="w-40 md:w-48 aspect-[2/3] rounded-2xl bg-gradient-to-br from-surface-2 to-surface border border-border flex items-center justify-center text-6xl shadow-xl">
-            📖
+        <div class="shrink-0 mx-auto md:mx-0 z-10 animate-fade-in-up">
+          <div class={`w-48 md:w-56 aspect-[2/3] rounded-2xl ${gradientClass} shadow-2xl shadow-accent/20 flex flex-col items-center justify-center p-4 text-center border border-white/20 transform transition-transform hover:scale-105 duration-500`}>
+            <div class="text-white/80 font-serif italic text-sm mb-2">Editor's Choice</div>
+            <div class="text-white font-bold text-2xl drop-shadow-md" style="font-family: var(--font-display);">{data.title}</div>
           </div>
         </div>
 
@@ -193,8 +195,8 @@ const statusBadge = getStatusBadge(data.status);
             const rp = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
             return (
               <a href={`/truyen/${novel.data.slug}`} class="snap-start shrink-0 w-40 group">
-                <div class="aspect-[2/3] rounded-xl bg-gradient-to-br from-surface-2 to-surface border border-border flex items-center justify-center text-3xl mb-2 group-hover:border-accent/40 transition-all">
-                  📖
+                <div class={`aspect-[2/3] rounded-xl book-gradient-${(novel.data.slug.length % 5) + 1} flex items-center justify-center p-3 text-center mb-2 shadow-md group-hover:shadow-lg transition-all border border-white/10`}>
+                  <span class="text-white font-bold text-xs drop-shadow-md">{novel.data.title}</span>
                 </div>
                 <h3 class="text-sm font-medium text-text group-hover:text-accent transition-colors line-clamp-2 leading-tight">{novel.data.title}</h3>
                 <div class="flex items-center gap-1.5 mt-1">

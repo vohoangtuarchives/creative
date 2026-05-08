@@ -80,7 +80,7 @@ const posts = novels.slice(0, 5).map((novel, i) => ({
       {/* Posts */}
       <div id="posts-container" class="space-y-4">
         {posts.map((post) => (
-          <div class="post-card p-5 bg-surface border border-border rounded-2xl hover:border-accent/20 transition-all" data-post-id={post.id}>
+          <div class="post-card p-5 glass-panel rounded-2xl hover:shadow-premium transition-all" data-post-id={post.id}>
             <div class="flex items-center gap-3 mb-3">
               <div class="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center text-lg">{post.avatar}</div>
               <div>
@@ -95,8 +95,9 @@ const posts = novels.slice(0, 5).map((novel, i) => ({
                 ))}
               </div>
             </div>
-            <a href={`/truyen/${post.novelSlug}`} class="text-sm text-accent hover:opacity-80 transition-opacity mb-2 block">
-              📖 {post.novelTitle}
+            <a href={`/truyen/${post.novelSlug}`} class="text-sm text-accent hover:opacity-80 transition-opacity mb-2 inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+              {post.novelTitle}
             </a>
             <h3 class="font-semibold text-text mb-1">{post.title}</h3>
             <p class="text-sm text-text-secondary line-clamp-2">{post.content}</p>
@@ -215,7 +216,7 @@ const posts = novels.slice(0, 5).map((novel, i) => ({
         container.innerHTML = comments.map((c) => {
           const time = new Date(c.created_at).toLocaleDateString('vi-VN');
           return `
-            <div class="post-card p-5 bg-surface border border-border rounded-2xl hover:border-accent/20 transition-all">
+            <div class="post-card p-5 glass-panel rounded-2xl hover:shadow-premium transition-all">
               <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-lg">💬</div>
                 <div>
@@ -226,8 +227,9 @@ const posts = novels.slice(0, 5).map((novel, i) => ({
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-accent/10 text-accent">Bình luận</span>
                 </div>
               </div>
-              <a href="/truyen/${c.novel_slug}/chuong/${c.chapter_number}" class="text-sm text-accent hover:opacity-80 transition-opacity mb-2 block">
-                📖 ${c.novel_title} — Chương ${c.chapter_number}
+              <a href="/truyen/${c.novel_slug}/chuong/${c.chapter_number}" class="text-sm text-accent hover:opacity-80 transition-opacity mb-2 inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                ${c.novel_title} — Chương ${c.chapter_number}
               </a>
               <p class="text-sm text-text-secondary">${c.text}</p>
               <div class="flex items-center gap-4 mt-4">

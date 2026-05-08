@@ -50,10 +50,44 @@ const siteName = 'Creative House';
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
   </button>
 
-  <footer class="border-t border-border py-8 mt-12">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
-      <p class="text-sm text-text-muted">© {new Date().getFullYear()} {siteName} — Nơi ý tưởng được sinh ra tự động</p>
-      <ThemeToggle />
+  <footer class="border-t border-border/60 bg-surface/30 backdrop-blur-sm mt-12 pt-12 pb-8">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+        <div class="md:col-span-2">
+          <a href="/" class="flex items-center gap-2 text-xl font-bold text-accent mb-4 inline-flex">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Creative House</span>
+          </a>
+          <p class="text-text-secondary text-sm leading-relaxed max-w-sm mb-6">
+            Nền tảng sáng tác truyện được hỗ trợ bởi AI. Khám phá những thế giới tưởng tượng vô tận và những câu chuyện độc đáo được sinh ra tự động.
+          </p>
+          <div class="flex items-center gap-4">
+            <ThemeToggle />
+          </div>
+        </div>
+        <div>
+          <h3 class="font-bold text-text mb-4">Khám phá</h3>
+          <ul class="space-y-3 text-sm text-text-secondary">
+            <li><a href="/truyen" class="hover:text-accent transition-colors">Thư viện truyện</a></li>
+            <li><a href="/xep-hang" class="hover:text-accent transition-colors">Bảng xếp hạng</a></li>
+            <li><a href="/cong-dong" class="hover:text-accent transition-colors">Cộng đồng</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold text-text mb-4">Thông tin</h3>
+          <ul class="space-y-3 text-sm text-text-secondary">
+            <li><a href="#" class="hover:text-accent transition-colors">Về chúng tôi</a></li>
+            <li><a href="#" class="hover:text-accent transition-colors">Điều khoản dịch vụ</a></li>
+            <li><a href="#" class="hover:text-accent transition-colors">Chính sách bảo mật</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 border-t border-border/40 text-center md:text-left text-sm text-text-muted flex flex-col md:flex-row justify-between items-center gap-4">
+        <p>© {new Date().getFullYear()} {siteName}. All rights reserved.</p>
+        <p>Phát triển với ❤️ bởi AI</p>
+      </div>
     </div>
   </footer>
 

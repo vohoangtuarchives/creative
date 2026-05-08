@@ -164,9 +164,9 @@ export default function LibraryView({ novels }: Props) {
             >
               <a
                 href={`/truyen/${novel.slug}`}
-                className="w-16 h-22 shrink-0 rounded-lg bg-gradient-to-br from-surface-2 to-surface border border-border flex items-center justify-center text-xl"
+                className={`w-16 h-22 shrink-0 rounded-lg book-gradient-${(novel.slug.length % 5) + 1} border border-white/10 flex flex-col items-center justify-center p-1.5 text-center shadow-sm hover:shadow-md transition-shadow`}
               >
-                📖
+                <span className="text-white font-bold text-[8px] leading-tight line-clamp-4 drop-shadow-md">{novel.title}</span>
               </a>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">

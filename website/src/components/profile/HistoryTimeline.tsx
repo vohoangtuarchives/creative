@@ -88,7 +88,7 @@ export default function HistoryTimeline({ novels }: { novels: Novel[] }) {
   if (history.length === 0) {
     return (
       <div className="text-center py-16">
-        <div className="text-4xl mb-3">📖</div>
+        <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-accent/10 flex items-center justify-center"><Clock className="w-6 h-6 text-accent" /></div>
         <h3 className="text-lg font-semibold text-text mb-1">Chưa có lịch sử</h3>
         <p className="text-sm text-text-secondary">
           Lịch sử đọc truyện sẽ được ghi lại tự động

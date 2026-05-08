@@ -7,8 +7,8 @@ const navLinks = [
   { href: '/tac-gia', label: 'Tác giả' },
 ];
 ---
-<header id="site-header" class="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur-md transition-all duration-300">
-  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between transition-all duration-300" id="header-inner">
+<header id="site-header" class="sticky top-0 z-50 border-b border-border/40 bg-surface/70 backdrop-blur-xl transition-all duration-300 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between transition-all duration-300" id="header-inner">
     <a href="/" class="flex items-center gap-2 text-lg font-bold text-accent hover:opacity-90 transition-opacity">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -69,16 +69,16 @@ const navLinks = [
   
   if (header && headerInner) {
     window.addEventListener('scroll', () => {
-      if (window.scrollY > 50) {
-        header.classList.add('border-border/50');
-        header.classList.remove('border-border');
-        headerInner.classList.add('h-11');
-        headerInner.classList.remove('h-14');
-      } else {
-        header.classList.add('border-border');
-        header.classList.remove('border-border/50');
+      if (window.scrollY > 20) {
+        header.classList.add('shadow-md', 'bg-surface/90');
+        header.classList.remove('shadow-sm', 'bg-surface/70');
         headerInner.classList.add('h-14');
-        headerInner.classList.remove('h-11');
+        headerInner.classList.remove('h-16');
+      } else {
+        header.classList.remove('shadow-md', 'bg-surface/90');
+        header.classList.add('shadow-sm', 'bg-surface/70');
+        headerInner.classList.add('h-16');
+        headerInner.classList.remove('h-14');
       }
     }, { passive: true });
   }

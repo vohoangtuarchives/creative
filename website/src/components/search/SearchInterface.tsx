@@ -592,8 +592,8 @@ export default function SearchInterface({ novels }: Props) {
                     href={`/truyen/${novel.slug}`}
                     className="flex gap-4 p-4 bg-surface border border-border rounded-xl hover:border-accent/40 transition-all group"
                   >
-                    <div className="w-20 h-28 shrink-0 rounded-lg bg-gradient-to-br from-surface-2 to-surface border border-border flex items-center justify-center text-2xl">
-                      📖
+                    <div className={`w-20 h-28 shrink-0 rounded-lg book-gradient-${(novel.slug.length % 5) + 1} border border-white/10 flex flex-col items-center justify-center p-2 text-center shadow-sm`}>
+                      <span className="text-white font-bold text-[10px] leading-tight line-clamp-4 drop-shadow-md">{novel.title}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-text group-hover:text-accent transition-colors truncate">

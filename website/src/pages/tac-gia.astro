@@ -30,26 +30,26 @@ const maxViews = Math.max(...dailyViews);
 
       {/* Stats */}
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+        <div class="p-5 glass-panel rounded-xl text-center shadow-premium">
           <div class="text-3xl font-bold text-accent">{articles.length}</div>
           <div class="text-xs text-text-secondary mt-1">Bài viết</div>
         </div>
-        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+        <div class="p-5 glass-panel rounded-xl text-center shadow-premium">
           <div class="text-3xl font-bold text-accent">{novelList.length}</div>
           <div class="text-xs text-text-secondary mt-1">Bộ truyện</div>
         </div>
-        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+        <div class="p-5 glass-panel rounded-xl text-center shadow-premium">
           <div class="text-3xl font-bold text-accent">{chapterCount}</div>
           <div class="text-xs text-text-secondary mt-1">Chương truyện</div>
         </div>
-        <div class="p-5 bg-surface border border-border rounded-xl text-center">
+        <div class="p-5 glass-panel rounded-xl text-center shadow-premium">
           <div class="text-3xl font-bold text-accent">{(totalWords / 1000).toFixed(0)}K</div>
           <div class="text-xs text-text-secondary mt-1">Từ viết</div>
         </div>
       </div>
 
       {/* Analytics Chart */}
-      <div class="p-5 bg-surface border border-border rounded-xl mb-8">
+      <div class="p-5 glass-panel rounded-xl shadow-premium mb-8">
         <h2 class="text-lg font-bold text-text mb-4">📊 Lượt đọc 7 ngày qua</h2>
         <div id="analytics-chart" class="flex items-end gap-3 h-40">
           {/* Populated by client script */}
@@ -58,7 +58,7 @@ const maxViews = Math.max(...dailyViews);
       </div>
 
       {/* Novel Management */}
-      <div class="p-5 bg-surface border border-border rounded-xl mb-8">
+      <div class="p-5 glass-panel rounded-xl shadow-premium mb-8">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-text">📚 Quản lý truyện</h2>
           <button class="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
@@ -69,8 +69,10 @@ const maxViews = Math.max(...dailyViews);
           {novelList.map((novel) => {
             const progress = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
             return (
-              <div class="flex items-center gap-4 p-4 bg-surface-2 rounded-xl border border-border">
-                <div class="w-12 h-16 rounded-lg bg-gradient-to-br from-surface to-surface-2 border border-border flex items-center justify-center text-xl shrink-0">📖</div>
+              <div class="flex items-center gap-4 p-4 bg-surface-2 rounded-xl border border-border hover:shadow-premium transition-shadow">
+                <div class={`w-12 h-16 rounded-lg book-gradient-${(novel.data.slug.length % 5) + 1} border border-white/10 flex flex-col items-center justify-center p-1 text-center shadow-sm shrink-0`}>
+                  <span class="text-white font-bold text-[8px] leading-tight line-clamp-3 drop-shadow-md">{novel.data.title}</span>
+                </div>
                 <div class="flex-1 min-w-0">
                   <h3 class="font-semibold text-text truncate">{novel.data.title}</h3>
                   <div class="flex items-center gap-3 mt-1 text-xs text-text-secondary">
@@ -100,7 +102,7 @@ const maxViews = Math.max(...dailyViews);
 
       {/* Quick Actions */}
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="p-5 bg-surface border border-border rounded-xl">
+        <div class="p-5 glass-panel rounded-xl shadow-premium">
           <div class="text-2xl mb-2">✍️</div>
           <h3 class="font-semibold text-text mb-1">Viết chương mới</h3>
           <p class="text-xs text-text-secondary mb-3">Tiếp tục câu chuyện với AI assistant</p>
@@ -108,7 +110,7 @@ const maxViews = Math.max(...dailyViews);
             Bắt đầu viết
           </button>
         </div>
-        <div class="p-5 bg-surface border border-border rounded-xl">
+        <div class="p-5 glass-panel rounded-xl shadow-premium">
           <div class="text-2xl mb-2">📈</div>
           <h3 class="font-semibold text-text mb-1">Phân tích độc giả</h3>
           <p class="text-xs text-text-secondary mb-3">Xem insight về độc giả của bạn</p>
@@ -116,7 +118,7 @@ const maxViews = Math.max(...dailyViews);
             Xem báo cáo
           </button>
         </div>
-        <div class="p-5 bg-surface border border-border rounded-xl">
+        <div class="p-5 glass-panel rounded-xl shadow-premium">
           <div class="text-2xl mb-2">⚙️</div>
           <h3 class="font-semibold text-text mb-1">Cài đặt pipeline</h3>
           <p class="text-xs text-text-secondary mb-3">Cấu hình AI writing pipeline</p>
