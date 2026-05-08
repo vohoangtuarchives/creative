@@ -4,9 +4,6 @@ import { getCollection } from 'astro:content';
 import ReaderChrome from '../../../../components/reader/ReaderChrome';
 import ReaderSettings from '../../../../components/reader/ReaderSettings';
 import ReaderInit from '../../../../components/reader/ReaderInit';
-import InlineComments from '../../../../components/reader/InlineComments';
-import AIAssistant from '../../../../components/reader/AIAssistant';
-import { TextSelectionReactionPicker } from '../../../../components/reader/InlineReactions';
 
 export async function getStaticPaths() {
   const allEntries = await getCollection('novels');
@@ -31,12 +28,6 @@ const chuong = chapter.chapter_number;
 const prevCh = chapters.find((c: any) => c.chapter_number === chuong - 1);
 const nextCh = chapters.find((c: any) => c.chapter_number === chuong + 1);
 const paragraphs = (chapter.content || '').split(/\n\n+/).map((p: string) => p.trim()).filter(Boolean);
-
-// Generate TOC from paragraph headings
-const toc = paragraphs
-  .map((p: string, i: number) => ({ text: p.replace(/^#+\s*/, '').slice(0, 50), index: i }))
-  .filter((item: any) => item.text.length > 5)
-  .slice(0, 10);
 ---
 <BaseLayout 
   title={`${chapter.title} — ${meta.title}`} 
@@ -44,7 +35,7 @@ const toc = paragraphs
   showProgress={false}
 >
   <div class="min-h-screen flex flex-col bg-bg">
-    {/* Floating Reader UI Islands */}
+    {/* Reader navigation + settings */}
     <ReaderChrome
       client:load
       novelTitle={meta.title}
@@ -57,67 +48,22 @@ const toc = paragraphs
 
     <ReaderSettings client:load />
     <ReaderInit client:load novelSlug={meta.slug} chapterNumber={chuong} novelTitle={meta.title} chapterTitle={chapter.title} />
-    <InlineComments client:load novelSlug={meta.slug} chapterNumber={chuong} />
-
-    <AIAssistant
-      client:load
-      novelTitle={meta.title}
-      chapterTitle={chapter.title}
-      chapterNumber={chuong}
-      characters={meta.characters || []}
-    />
-
-    <TextSelectionReactionPicker client:load novelSlug={meta.slug} chapterNumber={chuong} />
 
     {/* Main Content */}
     <div class="flex-1 pt-14 pb-20">
-      <div class="flex gap-8 max-w-6xl mx-auto px-4 py-8 w-full">
-        {/* TOC Sidebar */}
-        {toc.length > 0 && (
-          <aside class="hidden lg:block w-56 shrink-0">
-            <div class="sticky top-20">
-              <h3 class="text-sm font-bold text-text-muted mb-3 uppercase tracking-wider">Mục lục</h3>
-              <nav class="space-y-1 max-h-[70vh] overflow-y-auto">
-                {toc.map((item: any) => (
-                  <a href={`#p-${item.index}`} class="block text-sm text-text-muted hover:text-accent transition-colors py-1 truncate border-l-2 border-transparent hover:border-accent pl-3">
-                    {item.text}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          </aside>
-        )}
-
-        <main class="flex-1 min-w-0">
+      <div class="max-w-3xl mx-auto px-4 py-8 w-full">
+        <main>
           <article>
             <header class="text-center mb-10">
-              <h1 class="text-2xl md:text-3xl font-bold text-text mb-2" style="font-family: var(--font-display);">{chapter.title}</h1>
-              <div class="flex items-center justify-center gap-3 text-sm text-text-muted">
-                <span>Chương {chuong}</span>
-                <span>•</span>
-                <span>{chapter.word_count?.toLocaleString('vi')} từ</span>
-              </div>
+              <div class="text-sm text-text-muted mb-2">Chương {chuong}</div>
+              <h1 class="text-2xl md:text-3xl font-bold text-text" style="font-family: var(--font-display);">{chapter.title}</h1>
             </header>
 
             <div id="reader-content" class="reader-body">
               {paragraphs.map((p: string, i: number) => {
                 const isDialogue = p.startsWith('—') || p.startsWith('-') || /^"/.test(p);
                 return (
-                  <div data-para-index={i} class="group/para relative">
-                    <p id={`p-${i}`} class={isDialogue ? 'dialogue' : ''}>{p.replace(/^#+\s*/, '')}</p>
-                    <div class="flex items-center gap-1 mt-0.5 mb-2 opacity-0 group-hover/para:opacity-100 transition-opacity min-h-[28px]">
-                      {['😂', '😭', '🔥', '❤️', '😮'].map((emoji) => (
-                        <button
-                          class="para-react-btn flex items-center gap-0.5 px-2 py-0.5 rounded-full text-sm border border-transparent hover:bg-surface-2 hover:border-border transition-all"
-                          data-emoji={emoji}
-                          data-para={i}
-                          title="Thả cảm xúc"
-                        >
-                          <span>{emoji}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <p id={`p-${i}`} class={isDialogue ? 'dialogue' : ''}>{p.replace(/^#+\s*/, '')}</p>
                 );
               })}
             </div>
@@ -144,31 +90,9 @@ const toc = paragraphs
               </a>
             ) : <div />}
           </nav>
-
-          {/* Giscus Comments */}
-          <section id="comments" class="mt-12">
-            <h2 class="text-xl font-bold mb-4">Bình luận</h2>
-            <div class="giscus"></div>
-            <script src="https://giscus.app/client.js"
-              data-repo="tuzy/creative-house"
-              data-repo-id=""
-              data-category="General"
-              data-category-id=""
-              data-mapping="pathname"
-              data-strict="0"
-              data-reactions-enabled="1"
-              data-emit-metadata="0"
-              data-input-position="bottom"
-              data-theme="dark"
-              data-lang="vi"
-              crossorigin="anonymous"
-              async>
-            </script>
-          </section>
         </main>
       </div>
     </div>
   </div>
-
 
 </BaseLayout>

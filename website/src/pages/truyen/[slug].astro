@@ -2,9 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MobileBottomNav from '../../components/navigation/MobileBottomNav';
 import { getCollection } from 'astro:content';
-import StoryTabs from '../../components/story/StoryTabs';
 import ShareButton from '../../components/ui/ShareButton';
-import ChapterList from '../../components/story/ChapterList';
 import StoryActions from '../../components/story/StoryActions';
 import { getGenreColor, getStatusBadge } from '../../components/story/genreColors';
 
@@ -21,38 +19,17 @@ const { novel } = Astro.props;
 const data = novel.data;
 const progress = Math.round((data.chapters_written / data.total_chapters_planned) * 100);
 const chapters = data.chapters || [];
-const latestChapter = chapters[chapters.length - 1];
 const gradientClass = 'book-gradient-' + ((data.slug.length % 5) + 1);
 
 const allNovels = await getCollection('novels');
 const novels = allNovels.filter(n => !n.id.includes('/chuong/'));
 
-// Mock metadata
-const rating = 4.5;
-const viewCount = data.chapters_written * 1200 + Math.floor(Math.random() * 500);
-const wordCountTotal = chapters.reduce((sum: number, ch: any) => sum + (ch.word_count || 0), 0);
-
-function formatCount(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
-  if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
-  return String(n);
-}
-
-function formatRelativeTime(): string {
-  // Mock relative time based on chapter count
-  if (data.chapters_written < 3) return "Hôm nay";
-  if (data.chapters_written < 8) return "2 ngày trước";
-  if (data.chapters_written < 15) return "1 tuần trước";
-  return "2 tuần trước";
-}
-
 const statusBadge = getStatusBadge(data.status);
 ---
 <BaseLayout title={data.title} description={`${data.title} - ${data.chapters_written} chương`} type="book">
   <div class="pb-20 md:pb-0" data-novel-slug={data.slug}>
-  {/* Hero Section with blur gradient */}
+  {/* Hero Section */}
   <div class="relative">
-    {/* Background blur */}
     <div class="absolute inset-0 overflow-hidden">
       <div class="absolute inset-0 bg-gradient-to-b from-primary/20 via-bg to-bg" />
       <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-accent/10 rounded-full blur-[120px]" />
@@ -70,28 +47,26 @@ const statusBadge = getStatusBadge(data.status);
 
       {/* Story Header */}
       <div class="flex flex-col md:flex-row gap-6 md:gap-8">
-        {/* Cover placeholder */}
+        {/* Cover */}
         <div class="shrink-0 mx-auto md:mx-0 z-10 animate-fade-in-up">
           <div class={`w-48 md:w-56 aspect-[2/3] rounded-2xl ${gradientClass} shadow-2xl shadow-accent/20 flex flex-col items-center justify-center p-4 text-center border border-white/20 transform transition-transform hover:scale-105 duration-500`}>
-            <div class="text-white/80 font-serif italic text-sm mb-2">Editor's Choice</div>
             <div class="text-white font-bold text-2xl drop-shadow-md" style="font-family: var(--font-display);">{data.title}</div>
           </div>
         </div>
 
         {/* Info */}
         <div class="flex-1 text-center md:text-left">
-          {/* Genre chips */}
+          {/* Genre chips + status */}
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
             {data.genre.map((g: string) => {
               const color = getGenreColor(g);
               return (
-                <a
-                  href={`/the/${encodeURIComponent(g.toLowerCase())}`}
-                  class="px-2.5 py-1 rounded-full text-xs font-medium transition-transform hover:scale-105"
+                <span
+                  class="px-2.5 py-1 rounded-full text-xs font-medium"
                   style={`background-color: ${color.bg}; color: ${color.text};`}
                 >
                   {g}
-                </a>
+                </span>
               );
             })}
             <span class={`px-2.5 py-1 rounded-full text-xs font-medium ${statusBadge.color}`}>
@@ -103,18 +78,9 @@ const statusBadge = getStatusBadge(data.status);
             {data.title}
           </h1>
 
-          {/* Meta row */}
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm text-text-secondary mb-4">
-            <div class="flex items-center gap-1">
-              <span class="text-warning">{'★'.repeat(Math.floor(rating))}</span>
-              <span class="text-text font-medium">{rating.toFixed(1)}</span>
-            </div>
-            <span>•</span>
-            <span><span id="view-count">{formatCount(viewCount)}</span> lượt đọc</span>
-            <span>•</span>
-            <span>{wordCountTotal.toLocaleString('vi')} từ</span>
-            <span>•</span>
-            <span>Cập nhật: {formatRelativeTime()}</span>
+          {/* Simple meta */}
+          <div class="text-sm text-text-secondary mb-5">
+            {data.chapters_written} chương đã xuất bản
           </div>
 
           {/* Progress */}
@@ -140,36 +106,19 @@ const statusBadge = getStatusBadge(data.status);
     </div>
   </div>
 
-  {/* Content Tabs */}
+  {/* Content */}
   <div class="max-w-4xl mx-auto px-4 pb-12">
-    <StoryTabs client:load />
-
-    {/* Chapter List Tab (default visible) */}
-    <div class="mt-6">
-      <ChapterList
-        client:load
-        novelSlug={data.slug}
-        chapters={chapters.map((ch: any) => ({
-          chapter_number: ch.chapter_number,
-          title: ch.title,
-          word_count: ch.word_count,
-          isVip: false,
-          isNew: ch.chapter_number > data.chapters_written - 3,
-        }))}
-      />
-    </div>
-
     {/* Characters Section */}
     {data.characters && data.characters.length > 0 && (
       <section class="mt-12">
-        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-          <span>👥</span> Nhân vật
-        </h2>
+        <h2 class="text-xl font-bold mb-4">Nhân vật</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           {data.characters.map((char: any) => (
             <div class="p-4 bg-surface border border-border rounded-xl hover:border-accent/30 transition-colors">
               <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-lg">👤</div>
+                <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-sm font-bold">
+                  {char.name.charAt(0)}
+                </div>
                 <div>
                   <h3 class="font-bold text-text">{char.name}</h3>
                   <span class="text-xs text-accent">{char.role}</span>
@@ -183,70 +132,40 @@ const statusBadge = getStatusBadge(data.status);
     )}
 
     {/* Related Novels */}
-    <section class="mt-12">
-      <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-        <span>🔗</span> Truyện liên quan
-      </h2>
-      <div class="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 scrollbar-hide">
-        {novels
-          .filter(n => n.data.slug !== data.slug && n.data.genre.some((g: string) => data.genre.includes(g)))
-          .slice(0, 6)
-          .map((novel) => {
-            const rp = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
-            return (
-              <a href={`/truyen/${novel.data.slug}`} class="snap-start shrink-0 w-40 group">
-                <div class={`aspect-[2/3] rounded-xl book-gradient-${(novel.data.slug.length % 5) + 1} flex items-center justify-center p-3 text-center mb-2 shadow-md group-hover:shadow-lg transition-all border border-white/10`}>
-                  <span class="text-white font-bold text-xs drop-shadow-md">{novel.data.title}</span>
-                </div>
-                <h3 class="text-sm font-medium text-text group-hover:text-accent transition-colors line-clamp-2 leading-tight">{novel.data.title}</h3>
-                <div class="flex items-center gap-1.5 mt-1">
-                  {novel.data.genre.slice(0, 1).map((g: string) => {
-                    const color = getGenreColor(g);
-                    return (
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-medium" style={`background-color: ${color.bg}; color: ${color.text};`}>
-                        {g}
-                      </span>
-                    );
-                  })}
-                  <span class="text-[10px] text-text-secondary">{rp}%</span>
-                </div>
-              </a>
-            );
-          })}
-      </div>
-    </section>
-
-    {/* Reviews placeholder */}
-    <section class="mt-12 text-center py-12">
-      <div class="text-4xl mb-3">📝</div>
-      <h3 class="text-lg font-semibold text-text mb-1">Đánh giá</h3>
-      <p class="text-sm text-text-secondary">Tính năng đánh giá sẽ sớm ra mắt.</p>
-    </section>
+    {novels.filter(n => n.data.slug !== data.slug).length > 0 && (
+      <section class="mt-12">
+        <h2 class="text-xl font-bold mb-4">Truyện liên quan</h2>
+        <div class="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 scrollbar-hide">
+          {novels
+            .filter(n => n.data.slug !== data.slug)
+            .slice(0, 6)
+            .map((novel) => {
+              const rp = Math.round((novel.data.chapters_written / novel.data.total_chapters_planned) * 100);
+              return (
+                <a href={`/truyen/${novel.data.slug}`} class="snap-start shrink-0 w-40 group">
+                  <div class={`aspect-[2/3] rounded-xl book-gradient-${(novel.data.slug.length % 5) + 1} flex items-center justify-center p-3 text-center mb-2 shadow-md group-hover:shadow-lg transition-all border border-white/10`}>
+                    <span class="text-white font-bold text-xs drop-shadow-md">{novel.data.title}</span>
+                  </div>
+                  <h3 class="text-sm font-medium text-text group-hover:text-accent transition-colors line-clamp-2 leading-tight">{novel.data.title}</h3>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    {novel.data.genre.slice(0, 1).map((g: string) => {
+                      const color = getGenreColor(g);
+                      return (
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-medium" style={`background-color: ${color.bg}; color: ${color.text};`}>
+                          {g}
+                        </span>
+                      );
+                    })}
+                    <span class="text-[10px] text-text-secondary">{rp}%</span>
+                  </div>
+                </a>
+              );
+            })}
+        </div>
+      </section>
+    )}
   </div>
   </div>
 
   <MobileBottomNav client:load />
 </BaseLayout>
-
-<script is:inline type="module">
-  const API_BASE = 'http://localhost:8001';
-  const slug = document.querySelector('[data-novel-slug]')?.getAttribute('data-novel-slug');
-  
-  if (slug) {
-    // Update view count from API
-    fetch(API_BASE + '/api/rankings?limit=50')
-      .then(r => r.json())
-      .then(data => {
-        const novel = (data.novels || []).find((n: any) => n.slug === slug);
-        if (novel && novel.total_reads > 0) {
-          const el = document.getElementById('view-count');
-          if (el) {
-            const n = novel.total_reads;
-            const formatted = n >= 1000000 ? (n / 1000000).toFixed(1) + 'M' : n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n);
-            el.textContent = formatted;
-          }
-        }
-      })
-      .catch(() => {});
-  }
-</script>
